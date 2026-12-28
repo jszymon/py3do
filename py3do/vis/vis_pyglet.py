@@ -112,7 +112,7 @@ class DiffuseMaterialGroup(MyMaterialGroup):
 
 class PygletViewer(pyglet.window.Window):
     def __init__(self, m, **kwargs):
-        self.scale = 1.0
+        self.model_scale = 1.0
         self.rot_z = 0.0
         self.rot_x = 0.0
         self.shift_x = 0.0
@@ -169,8 +169,8 @@ class PygletViewer(pyglet.window.Window):
         r = np.linalg.norm(r)
         if r < 1e-10:
             r = 1
-        self.scale = 1.0 / (2*r)
-        self.orig_scale = self.scale  # for home button
+        self.model_scale = 1.0 / (2*r)
+        self.orig_scale = self.model_scale  # for home button
         normals = self.m.normals[:, [0,2,1]]
         # vertices of faces
         fvs = vs[self.m.faces]
@@ -238,7 +238,7 @@ class PygletViewer(pyglet.window.Window):
         self.clear()
 
         model_tr = pyglet.math.Mat4()
-        model_tr = model_tr.scale((self.scale, self.scale, self.scale))
+        model_tr = model_tr.scale((self.model_scale, self.model_scale, self.model_scale))
         model_tr = model_tr.translate((self.shift_x, self.shift_z, 0))
         model_tr = model_tr.rotate(self.rot_x, (1,0,0))
         model_tr = model_tr.rotate(self.rot_z, (0,1,0))
@@ -305,13 +305,13 @@ class PygletViewer(pyglet.window.Window):
         if (modifiers & pyglet.window.key.MOD_SHIFT):
             w, h = self.get_framebuffer_size()
             s = max(w, h)
-            self.shift_x += 2 * dx / s / self.scale
-            self.shift_z += 2 * dy / s / self.scale
+            self.shift_x += 2 * dx / s / self.model_scale
+            self.shift_z += 2 * dy / s / self.model_scale
         else:
             self.rot_x += dy / 600
             self.rot_z -= dx / 300
     def on_mouse_scroll(self, x, y, scroll_x, scroll_y):
-        self.scale *= (1 + scroll_y * 0.1)
+        self.model_scale *= (1 + scroll_y * 0.1)
     def on_key_press(self, symbol, modifiers):
         if (modifiers & pyglet.window.key.MOD_CTRL) and symbol == pyglet.window.key.W:
             self.close()
@@ -325,11 +325,11 @@ class PygletViewer(pyglet.window.Window):
         elif motion == pyglet.window.key.MOTION_DOWN:
             self.rot_x += 0.1
         elif motion == pyglet.window.key.MOTION_NEXT_PAGE:
-            self.scale *= 0.9
+            self.model_scale *= 0.9
         elif motion == pyglet.window.key.MOTION_PREVIOUS_PAGE:
-            self.scale *= 1.1
+            self.model_scale *= 1.1
         elif motion == pyglet.window.key.MOTION_BEGINNING_OF_LINE:
-            self.scale = self.orig_scale
+            self.model_scale = self.orig_scale
             self.rot_z = 0.0
             self.rot_x = 0.0
             self.shift_z = 0.0
